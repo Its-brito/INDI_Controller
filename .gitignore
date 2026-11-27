@@ -67,3 +67,12 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# PX4 flight logs and plot/CSV outputs (logs are 20-350 MB each)
+*.ulg
+ulog_attitude.csv
+ulog_attitude_plot.png
+
+# Python
+__pycache__/
+*.pyc

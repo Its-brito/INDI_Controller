@@ -1,0 +1,44 @@
+diff --git a/ROMFS/px4fmu_common/init.d/rc.vtol_apps b/ROMFS/px4fmu_common/init.d/rc.vtol_apps
+index 2efa297..9f7778f 100644
+--- a/ROMFS/px4fmu_common/init.d/rc.vtol_apps
++++ b/ROMFS/px4fmu_common/init.d/rc.vtol_apps
+@@ -14,7 +14,16 @@ airspeed_selector start
+ 
+ vtol_att_control start
+ 
+-mc_rate_control start vtol
++#
++# Rate control: stock PX4 or tailsitter INDI (never both - they publish the
++# same vehicle_torque/thrust_setpoint_virtual_* topics).
++#
++if param compare -s INDI_EN 1
++then
++	tailsitter_indi start
++else
++	mc_rate_control start vtol
++fi
+ mc_att_control start vtol
+ flight_mode_manager start
+ mc_pos_control start vtol
+@@ -34,7 +43,10 @@ then
+ 	vision_target_estimator start
+ fi
+ 
+-fw_rate_control start vtol
++if param compare -s INDI_EN 0
++then
++	fw_rate_control start vtol
++fi
+ fw_att_control start vtol
+ fw_mode_manager start
+ fw_lat_lon_control start vtol
+diff --git a/boards/px4/sitl/default.px4board b/boards/px4/sitl/default.px4board
+index 7c3f78d..3a079f4 100644
+--- a/boards/px4/sitl/default.px4board
++++ b/boards/px4/sitl/default.px4board
+@@ -90,3 +90,5 @@ CONFIG_EXAMPLES_PX4_SIMPLE_APP=y
+ CONFIG_EXAMPLES_WORK_ITEM=y
+ CONFIG_MODULES_SPACECRAFT=n
+ CONFIG_MAVLINK_DIALECT="development"
++CONFIG_MODULES_TAILSITTER_INDI=y
++CONFIG_MODULES_TAILSITTER_PID=y
